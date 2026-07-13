@@ -1,0 +1,8 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Allow esbuild (used by Vite/Vitest) to run its postinstall so its native
+# binary is present. pnpm blocks dependency build scripts by default.
+allowBuilds:
+  esbuild: true

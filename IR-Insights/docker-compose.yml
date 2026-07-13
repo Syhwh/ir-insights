@@ -1,0 +1,48 @@
+# Local development infrastructure.
+# Usage: `pnpm db:up` (or `docker compose up -d mongo`)
+# Reads credentials from the root .env (copy from .env.example).
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: ir-insights-mongo
+    restart: unless-stopped
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-ir_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-local_dev_password}
+      MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-ir_insights}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Optional: run the built API in a container (`docker compose --profile full up`).
+  # For everyday dev, run `pnpm db:up` for Mongo only and `pnpm dev` on the host.
+  api:
+    build:
+      context: .
+      dockerfile: apps/server/Dockerfile
+    container_name: ir-insights-api
+    profiles: ["full"]
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:5173
+      LOG_LEVEL: info
+      MONGODB_URI: mongodb://${MONGO_INITDB_ROOT_USERNAME:-ir_admin}:${MONGO_INITDB_ROOT_PASSWORD:-local_dev_password}@mongo:27017/${MONGO_DB_NAME:-ir_insights}?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+    driver: local
