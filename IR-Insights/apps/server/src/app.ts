@@ -1,4 +1,4 @@
-import express, { type Express } from 'express';
+import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
@@ -10,12 +10,17 @@ import { notFound } from './middleware/not-found';
 import { healthRouter } from './routes/health.route';
 import { apiRouter } from './routes/index';
 
+export interface AppDependencies {
+  positionRouter: Router;
+}
+
 /**
  * Builds the Express app: security hardening, structured request logging,
  * body limits, health probes, the /api surface, then 404 + error handlers.
  * Pure factory (no listen) so integration tests can import it directly.
  */
-export function createApp(): Express {
+
+export function createApp(dependencies: AppDependencies): Express {
   const app = express();
 
   // Behind a proxy/load balancer in prod — trust it for correct client IPs
@@ -48,6 +53,7 @@ export function createApp(): Express {
     legacyHeaders: false,
   });
   app.use('/api', limiter, apiRouter);
+  app.use('/api/positions', dependencies.positionRouter);
 
   // --- Fallthrough ---
   app.use(notFound);

@@ -20,9 +20,14 @@ export default tseslint.config(
     },
   },
 
-  // Server / Node
+  // Server / Node / tooling / e2e
   {
-    files: ['apps/server/**/*.ts', 'packages/shared/**/*.ts'],
+    files: [
+      'apps/server/**/*.ts',
+      'packages/shared/**/*.ts',
+      'e2e/**/*.ts',
+      '**/*.config.{ts,mjs}',
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
 

@@ -6,3 +6,5 @@ packages:
 # binary is present. pnpm blocks dependency build scripts by default.
 allowBuilds:
   esbuild: true
+  # postinstall only prints info; the mongod binary is fetched lazily at runtime.
+  mongodb-memory-server: false

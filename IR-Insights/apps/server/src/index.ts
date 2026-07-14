@@ -4,6 +4,8 @@ import { env } from './config/env';
 import { logger } from './lib/logger';
 import { createApp } from './app';
 import { connectMongo, disconnectMongo } from './db/mongoose';
+import { createAuthModule } from './modules/auth/auth.module';
+import { createPositionModule } from './modules/positions/positions.module';
 
 /**
  * Process entrypoint: connect the DB, start listening, and wire graceful
@@ -13,10 +15,27 @@ import { connectMongo, disconnectMongo } from './db/mongoose';
 async function main(): Promise<void> {
   await connectMongo();
 
-  const app = createApp();
+  //modules
+
+  const authModule = createAuthModule({
+    config: {
+      accessTokenSecret: env.JWT_ACCESS_SECRET,
+      accessTokenTtlSeconds: env.ACCESS_TOKEN_TTL_SECONDS,
+      issuer: env.ISSUER,
+      audience: env.AUDIENCE,
+    },
+  });
+
+  const positionModule = createPositionModule({
+    authenticate: authModule.authenticate,
+    authorize: authModule.authorize,
+  });
+
+  const app = createApp({
+    positionRouter: positionModule.router,
+  });
   const server = createServer(app);
   const terminator = createHttpTerminator({ server });
-
   // Fail fast and cleanly on bind errors (e.g. port in use) — the server never
   // started, so there's nothing to drain.
   server.on('error', (err) => {

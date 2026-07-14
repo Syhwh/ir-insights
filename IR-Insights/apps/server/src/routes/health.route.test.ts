@@ -1,3 +1,4 @@
+import { Router } from 'express';
 import { describe, it, expect } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../app';
@@ -8,7 +9,9 @@ import { createApp } from '../app';
  * tenancy milestone (mongodb-memory-server).
  */
 describe('health routes', () => {
-  const app = createApp();
+  const app = createApp({
+    positionRouter: Router(),
+  });
 
   it('GET /health returns 200 and liveness payload', async () => {
     const res = await request(app).get('/health');

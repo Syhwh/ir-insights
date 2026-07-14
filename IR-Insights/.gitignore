@@ -12,6 +12,10 @@ build/
 
 # test / coverage
 coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
 
 # env
 .env
